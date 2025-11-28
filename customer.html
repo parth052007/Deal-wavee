@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customer Panel</title>
+<style>
+    body {
+        font-family: Arial;
+        padding: 20px;
+        background: #fafafa;
+    }
+
+    h1{text-align:center;}
+
+    #filter {
+        padding:10px;
+        border-radius:8px;
+        border:1px solid #aaa;
+        margin-bottom:20px;
+        width:200px;
+    }
+
+    .grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+        gap:20px;
+    }
+
+    .card {
+        background:white;
+        padding:15px;
+        border-radius:12px;
+        box-shadow:0 0 10px rgba(0,0,0,0.1);
+        transition:0.3s;
+    }
+
+    .card:hover {
+        transform:scale(1.02);
+    }
+
+    .card img {
+        width:100%;
+        height:200px;
+        object-fit:cover;
+        border-radius:8px;
+        cursor:pointer;
+    }
+
+    .carousel {
+        display:flex;
+        overflow-x:auto;
+        gap:10px;
+        margin-top:10px;
+        padding-bottom:10px;
+    }
+
+    .carousel img {
+        width:80px;
+        height:80px;
+        border-radius:6px;
+        object-fit:cover;
+        cursor:pointer;
+    }
+
+    /* Full Image Popup */
+    #popup {
+        position:fixed;
+        top:0; left:0;
+        width:100%; height:100%;
+        background:rgba(0,0,0,0.8);
+        display:none;
+        justify-content:center;
+        align-items:center;
+    }
+
+    #popup img {
+        width:90%;
+        max-width:400px;
+        border-radius:10px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Products</h1>
+
+<select id="filter" onchange="loadProducts()">
+    <option value="All">All</option>
+    <option value="Clothes">Clothes</option>
+    <option value="Electronics">Electronics</option>
+    <option value="Accessories">Accessories</option>
+</select>
+
+<div class="grid" id="productGrid"></div>
+
+<div id="popup" onclick="this.style.display='none'">
+    <img id="popupImg">
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+
+function showImage(src) {
+    document.getElementById("popupImg").src = src;
+    document.getElementById("popup").style.display = "flex";
+}
+
+function loadProducts() {
+    let cat = document.getElementById("filter").value;
+    let filtered = cat === "All" ? products : products.filter(p => p.category === cat);
+
+    let html = "";
+    filtered.forEach(p => {
+        html += `
+        <div class="card">
+            <img src="${p.images[0]}" onclick="showImage('${p.images[0]}')">
+            <h3>${p.title}</h3>
+            <p>₹${p.price}</p>
+
+            <div class="carousel">
+                ${p.images.map(img => `
+                    <img src="${img}" onclick="showImage('${img}')">
+                `).join("")}
+            </div>
+
+            <a href="https://www.instagram.com/_weberx_/" target="_blank">
+                <button style="margin-top:10px; width:100%; padding:10px; background:#E1306C; color:white; border:none; border-radius:8px;">
+                    View on Instagram
+                </button>
+            </a>
+        </div>`;
+    });
+
+    document.getElementById("productGrid").innerHTML = html;
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>

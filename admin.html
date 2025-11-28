@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial;
+            background:#f4f4f4;
+            padding:20px;
+        }
+        h1{ text-align:center; }
+
+        .container {
+            max-width:600px;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            width:100%;
+            padding:10px;
+            margin-top:10px;
+            border-radius:8px;
+            border:1px solid #ccc;
+        }
+
+        button {
+            margin-top:15px;
+            width:100%;
+            padding:12px;
+            background:#4CAF50;
+            color:white;
+            border:none;
+            border-radius:8px;
+            font-size:16px;
+            cursor:pointer;
+        }
+
+        .product {
+            margin-top:20px;
+            background:white;
+            padding:15px;
+            border-radius:10px;
+            box-shadow:0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .product img {
+            height:60px;
+            border-radius:5px;
+        }
+
+        .deleteBtn {
+            background:red;
+            margin-top:10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Admin Panel</h1>
+
+<div class="container">
+    <h3>Add Product</h3>
+
+    <input type="text" id="title" placeholder="Product Title">
+    <input type="number" id="price" placeholder="Price (₹)">
+    <select id="category">
+        <option value="Clothes">Clothes</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Accessories">Accessories</option>
+    </select>
+
+    <label>Upload multiple images:</label>
+    <input type="file" id="images" multiple accept="image/*">
+
+    <button onclick="addProduct()">Add Product</button>
+</div>
+
+<h2 style="text-align:center; margin-top:30px;">Added Products</h2>
+<div id="productsList"></div>
+
+<script>
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+
+    function addProduct() {
+        let title = document.getElementById("title").value;
+        let price = document.getElementById("price").value;
+        let category = document.getElementById("category").value;
+        let files = document.getElementById("images").files;
+
+        if (!title || !price || files.length === 0) {
+            alert("Please fill all fields!");
+            return;
+        }
+
+        let imagesArr = [];
+
+        let readerCount = 0;
+        for (let file of files) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                imagesArr.push(e.target.result);
+                readerCount++;
+
+                if (readerCount === files.length) {
+                    let product = {
+                        id: Date.now(),
+                        title,
+                        price,
+                        category,
+                        images: imagesArr
+                    };
+
+                    products.push(product);
+                    localStorage.setItem("products", JSON.stringify(products));
+                    displayProducts();
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function deleteProduct(id) {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem("products", JSON.stringify(products));
+        displayProducts();
+    }
+
+    function displayProducts() {
+        let html = "";
+        products.forEach(p => {
+            html += `
+                <div class="product">
+                    <img src="${p.images[0]}">
+                    <h3>${p.title}</h3>
+                    <p>₹${p.price}</p>
+                    <p>Category: ${p.category}</p>
+                    <button class="deleteBtn" onclick="deleteProduct(${p.id})">Delete</button>
+                </div>
+            `;
+        });
+        document.getElementById("productsList").innerHTML = html;
+    }
+
+    displayProducts();
+</script>
+
+</body>
+</html>
